@@ -19,11 +19,10 @@ export default async function AccountLayout({
   const { locale } = await params;
   const appLocale = locale as AppLocale;
   const t = await getTranslations({ locale, namespace: 'nav' });
-  const tCommon = await getTranslations({ locale, namespace: 'common' });
 
   return (
     <div data-theme="light" className="flex min-h-screen flex-col bg-background text-foreground">
-      <OfflineBanner message={tCommon('offlineBanner')} />
+      <OfflineBanner />
       <SiteHeader
         locale={appLocale}
         maxWidthClassName="max-w-5xl"

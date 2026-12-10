@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../../packages/ui/src";
 @import "@venuo/ui/tokens.css";
 
 /* §4.1.7 item 2: no Tailwind default colors may exist — only VENUO tokens below */

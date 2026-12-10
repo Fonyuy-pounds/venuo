@@ -16,13 +16,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const appLocale = locale as AppLocale;
-  const t = await getTranslations({ locale, namespace: 'phaseB' });
+  const t = await getTranslations({ locale, namespace: 'tours' });
 
   return buildPublicMetadata({
     locale: appLocale,
     path: routes.tours(),
-    title: `${t('toursTitle')} | VENUO`,
-    description: t('toursSubtitle'),
+    title: `${t('title')} | VENUO`,
+    description: t('description'),
     imageUrl: `/${appLocale}/opengraph-image`,
   });
 }
@@ -33,15 +33,14 @@ export default async function ToursIndexPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'phaseB' });
-  const tHome = await getTranslations({ locale, namespace: 'home' });
+  const t = await getTranslations({ locale, namespace: 'tours' });
   const tours = await apiClient.getTours();
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10">
       <div className="flex flex-col gap-2">
-        <Heading as="h1">{t('toursTitle')}</Heading>
-        <Body muted>{t('toursSubtitle')}</Body>
+        <Heading as="h1">{t('title')}</Heading>
+        <Body muted>{t('description')}</Body>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
@@ -64,7 +63,7 @@ export default async function ToursIndexPage({
               <Heading as="h2">{tour.title}</Heading>
               <Body muted>{tour.description}</Body>
               <Button asChild className="mt-1 w-fit">
-                <Link href={`/${locale}${routes.tour(tour.slug)}`}>{tHome('viewTour')}</Link>
+                <Link href={`/${locale}${routes.tour(tour.slug)}`}>{t('viewTour')}</Link>
               </Button>
             </CardContent>
           </Card>

@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, LabelHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@venuo/ui';
 
 type TypographyProps = {
@@ -6,6 +6,10 @@ type TypographyProps = {
   className?: string;
 };
 
+/**
+ * Display heading — Bricolage Grotesque (font-display).
+ * Reserved for hero headlines and artist/tour names only (§4.1.10).
+ */
 export function Display({
   children,
   className,
@@ -26,6 +30,11 @@ export function Display({
 
 type HeadingLevel = 'h1' | 'h2' | 'h3' | 'h4';
 
+/**
+ * Section headings — Plus Jakarta Sans (font-sans).
+ * §4.1.10: Bricolage is for hero headlines and artist/tour names ONLY.
+ * Section headings (h2, h3, h4) use the interface font.
+ */
 export function Heading({
   as: Tag = 'h2',
   children,
@@ -43,7 +52,7 @@ export function Heading({
   };
 
   return (
-    <Tag className={cn('font-display', sizeMap[Tag], className)} {...props}>
+    <Tag className={cn('font-sans', sizeMap[Tag], className)} {...props}>
       {children}
     </Tag>
   );
@@ -84,14 +93,66 @@ export function Caption({
   );
 }
 
-export function Price({
+/**
+ * Small text — for legal disclaimers, footnotes, fee explanations.
+ */
+export function Small({
   children,
   className,
   ...props
 }: TypographyProps & HTMLAttributes<HTMLSpanElement>) {
   return (
+    <span className={cn('font-sans text-xs text-muted-foreground', className)} {...props}>
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Label — for form fields.
+ */
+export function Label({
+  children,
+  className,
+  ...props
+}: TypographyProps & LabelHTMLAttributes<HTMLLabelElement>) {
+  return (
+    <label
+      className={cn('font-sans text-sm font-medium text-foreground', className)}
+      {...props}
+    >
+      {children}
+    </label>
+  );
+}
+
+/**
+ * Price — with size variants for different contexts.
+ * Always uses tabular numerals for alignment.
+ */
+export function Price({
+  children,
+  className,
+  size = 'md',
+  ...props
+}: TypographyProps &
+  HTMLAttributes<HTMLSpanElement> & {
+    size?: 'sm' | 'md' | 'lg' | 'xl';
+  }) {
+  const sizeMap = {
+    sm: 'text-base',
+    md: 'text-lg',
+    lg: 'text-xl',
+    xl: 'text-2xl',
+  };
+
+  return (
     <span
-      className={cn('font-sans text-lg font-semibold tabular-nums tracking-tight', className)}
+      className={cn(
+        'font-sans font-semibold tabular-nums tracking-tight',
+        sizeMap[size],
+        className,
+      )}
       {...props}
     >
       {children}

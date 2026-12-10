@@ -18,11 +18,17 @@
  * - #EFE6D4 (light muted), #DDD3BE (light decorative border / dark muted-foreground)
  * - #AE3A24 (primary hover), #92301E (primary active)
  * - #8F5300 (amber-family small text on light surfaces)
+ * - #F5B93A (amber fill for "already scanned" status)
  * - #DCEFE4 (forest-tint background on light; paired with Indigo/Charcoal text)
  * - #5CC48F (forest-on-dark success text/icon on Indigo)
+ * - #AEB4CC (muted text on dark surfaces)
  *
  * Dark-theme error token:
  * - #F28B82 (lightened error red for dark Indigo surfaces, 7.12:1 on #17203F)
+ *
+ * Dark-theme warning and info tokens:
+ * - #FBBF24 (lighter amber for dark surfaces, 4.39:1 on #17203F)
+ * - #6B8AFE (lighter blue for dark surfaces, 4.35:1 on #17203F)
  */
 
 :root {
@@ -44,10 +50,14 @@
   --venuo-white: #ffffff;
   --venuo-charcoal: #171717;
   --venuo-amber-600: #b7791f;
+  --venuo-amber-fill-400: #f5b93a;
   --venuo-amber-text-700: #8f5300;
   --venuo-error-600: #b42318;
   --venuo-error-on-dark: #f28b82;
   --venuo-info-600: #315b9a;
+  --venuo-warning-on-dark: #fbbf24;
+  --venuo-info-on-dark: #6b8afe;
+  --venuo-muted-on-dark: #aeb4cc;
 
   /* Light Theme (Default for Buy, Enter, Forms, Organizer Dashboards) */
   --background: var(--venuo-ivory-100);
@@ -76,7 +86,8 @@
   --info: var(--venuo-info-600);
   --info-foreground: var(--venuo-white);
 
-  --ring: var(--venuo-laterite-600);
+  /* §4.1.9 adopted rule: focus ring is Indigo on light surfaces */
+  --ring: var(--venuo-indigo-900);
 
   /* Approved gradients — Directive §4.1.6 ("Gradient policy") only */
   --gradient-hero-cinematic: linear-gradient(135deg, var(--venuo-indigo-900), var(--venuo-charcoal));
@@ -91,8 +102,9 @@
   --status-valid-bg: var(--venuo-forest-tint);
   --status-invalid: var(--venuo-error-600);
   --status-invalid-bg: var(--venuo-ivory-100);
+  /* §4.1.9 status refinements: "already scanned" uses amber fill #F5B93A */
   --status-already-scanned: var(--venuo-amber-text-700);
-  --status-already-scanned-bg: var(--venuo-ivory-100);
+  --status-already-scanned-bg: var(--venuo-amber-fill-400);
   --status-pending: var(--venuo-amber-text-700);
   --status-pending-bg: var(--venuo-ivory-200);
   --status-expired: var(--venuo-stone-600);
@@ -151,7 +163,8 @@
   --surface-elevated: var(--venuo-indigo-700);
   --foreground: var(--venuo-ivory-100);
   --muted: var(--venuo-indigo-800);
-  --muted-foreground: var(--venuo-ivory-300);
+  /* §4.1.9: muted-on-dark is #AEB4CC (7.76:1 on indigo) */
+  --muted-foreground: var(--venuo-muted-on-dark);
   --border: var(--venuo-indigo-700);
   --border-strong: var(--venuo-ivory-300);
 
@@ -165,9 +178,15 @@
 
   --success: var(--venuo-forest-on-dark);
   --success-foreground: var(--venuo-indigo-900);
+  /* §4.1.9: dark theme needs lighter warning and info for contrast on indigo */
+  --warning: var(--venuo-warning-on-dark);
+  --warning-foreground: var(--venuo-indigo-900);
   --destructive: var(--venuo-error-on-dark);
   --destructive-foreground: var(--venuo-indigo-900);
+  --info: var(--venuo-info-on-dark);
+  --info-foreground: var(--venuo-indigo-900);
 
+  /* §4.1.9 adopted rule: focus ring is Gold on dark surfaces */
   --ring: var(--venuo-gold-500);
 
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.25);

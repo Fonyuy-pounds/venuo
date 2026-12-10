@@ -39,6 +39,12 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@venuo/ui'],
   images: {
     formats: ['image/avif', 'image/webp'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+    ],
   },
   async headers() {
     return [

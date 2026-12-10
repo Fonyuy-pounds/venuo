@@ -22,15 +22,7 @@ function HomeSlice({ theme }: { theme: 'light' | 'dark' }) {
       <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         {theme === 'light' ? 'Light Theme (Raffia Ivory #F7F1E5)' : 'Dark Theme (Ndop Indigo #17203F)'}
       </div>
-      <HomeHero
-        heroBadge="Bamenda (Launch City)"
-        heroTitle="Live Cameroonian music, right now"
-        heroSubtitle="Concerts, festivals, and cultural nights — booked in seconds."
-        heroCtaLabel="Discover concerts"
-        heroImageUrl="/placeholders/bamenda-concert-hero.png"
-        heroImageAlt="Placeholder concert visual"
-        placeholderNotice="Placeholder concert visual"
-      />
+      <HomeHero />
       <HomeDiscovery featuredShows={MOCK_HOME_DISCOVERY.featuredShows} />
     </div>
   );
