@@ -1,0 +1,321 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ORGANIZER_OWNER
+  ORGANIZER_STAFF
+  AGENT
+  SCANNER_STAFF
+  ADMIN_SUPPORT
+  ADMIN_FINANCE
+  ADMIN_MODERATION
+  ADMIN_SUPER
+}
+
+enum PaymentStatus {
+  INITIATED
+  PENDING
+  SUCCESSFUL
+  FAILED
+  EXPIRED
+  CANCELLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum TicketStatus {
+  VALID
+  INVALID
+  ALREADY_SCANNED
+  EXPIRED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String?  @unique
+  phoneE164    String   @unique
+  displayName  String
+  role         UserRole @default(CUSTOMER)
+  createdAtUtc DateTime @default(now())
+  updatedAtUtc DateTime @updatedAt
+
+  organizerProfiles OrganizerProfile[]
+  orders            Order[]
+  staffAssignments  StaffAssignment[]
+  auditLogs         AuditLog[]
+}
+
+model OrganizerProfile {
+  id               String   @id @default(uuid())
+  ownerUserId      String
+  slug             String   @unique
+  name             String
+  bio              String?
+  verified         Boolean  @default(false)
+  createdAtUtc     DateTime @default(now())
+  updatedAtUtc     DateTime @updatedAt
+
+  owner User       @relation(fields: [ownerUserId], references: [id])
+  tours Tour[]
+  shows CityShow[]
+}
+
+model ArtistProfile {
+  id           String     @id @default(uuid())
+  slug         String     @unique
+  name         String
+  bio          String?
+  verified     Boolean    @default(false)
+  createdAtUtc DateTime   @default(now())
+  updatedAtUtc DateTime   @updatedAt
+  shows        CityShow[]
+}
+
+model Tour {
+  id           String           @id @default(uuid())
+  organizerId  String
+  slug         String           @unique
+  title        String
+  artistName   String
+  description  String?
+  imageUrl     String
+  createdAtUtc DateTime         @default(now())
+  updatedAtUtc DateTime         @updatedAt
+
+  organizer OrganizerProfile @relation(fields: [organizerId], references: [id])
+  shows     CityShow[]
+}
+
+model Venue {
+  id        String     @id @default(uuid())
+  name      String
+  citySlug  String
+  cityName  String
+  address   String?
+  timeZone  String     @default("Africa/Douala")
+  shows     CityShow[]
+}
+
+model CityShow {
+  id                  String    @id @default(uuid())
+  organizerId         String
+  artistId            String?
+  tourId              String?
+  venueId             String
+  citySlug            String
+  cityName            String
+  showSlug            String
+  title               String
+  artistName          String
+  startsAtUtc         DateTime
+  doorsOpenUtc        DateTime
+  timeZone            String    @default("Africa/Douala")
+  description         String?
+  accessInfo          String?
+  ageAndEntryInfo     String?
+  refundPolicySummary String?
+  heroImageUrl        String
+  published           Boolean   @default(false)
+  cancelled           Boolean   @default(false)
+  createdAtUtc        DateTime  @default(now())
+  updatedAtUtc        DateTime  @updatedAt
+
+  organizer        OrganizerProfile @relation(fields: [organizerId], references: [id])
+  artist           ArtistProfile?   @relation(fields: [artistId], references: [id])
+  tour             Tour?            @relation(fields: [tourId], references: [id])
+  venue            Venue            @relation(fields: [venueId], references: [id])
+  ticketCategories TicketCategory[]
+  orders           Order[]
+  staffAssignments StaffAssignment[]
+
+  @@unique([citySlug, showSlug])
+}
+
+model TicketCategory {
+  id                String  @id @default(uuid())
+  showId            String
+  name              String
+  description       String?
+  priceXaf          Int
+  capacity          Int
+  sold              Int     @default(0)
+  reserved          Int     @default(0)
+  maxPerOrder       Int     @default(6)
+  onSale            Boolean @default(true)
+
+  show         CityShow               @relation(fields: [showId], references: [id])
+  reservations InventoryReservation[]
+  orderItems   OrderItem[]
+  tickets      Ticket[]
+}
+
+model FeeConfig {
+  id           String   @id @default(uuid())
+  version      Int
+  percentBps   Int      @default(0)
+  fixedXaf     Int      @default(0)
+  active       Boolean  @default(true)
+  createdAtUtc DateTime @default(now())
+}
+
+model Order {
+  id               String        @id @default(uuid())
+  orderRef         String        @unique
+  userId           String?
+  showId           String
+  holderName       String
+  holderPhoneE164  String
+  holderEmail      String?
+  subtotalXaf      Int
+  serviceFeeXaf    Int
+  totalXaf         Int
+  currency         String        @default("XAF")
+  status           PaymentStatus @default(INITIATED)
+  expiresAtUtc     DateTime
+  createdAtUtc     DateTime      @default(now())
+  updatedAtUtc     DateTime      @updatedAt
+
+  user         User?                  @relation(fields: [userId], references: [id])
+  show         CityShow               @relation(fields: [showId], references: [id])
+  items        OrderItem[]
+  reservations InventoryReservation[]
+  payments     PaymentAttempt[]
+  tickets      Ticket[]
+  refunds      Refund[]
+  ledger       LedgerEntry[]
+}
+
+model OrderItem {
+  id         String @id @default(uuid())
+  orderId    String
+  categoryId String
+  quantity   Int
+  unitXaf    Int
+
+  order    Order          @relation(fields: [orderId], references: [id])
+  category TicketCategory @relation(fields: [categoryId], references: [id])
+}
+
+model InventoryReservation {
+  id           String   @id @default(uuid())
+  orderId      String
+  categoryId   String
+  quantity     Int
+  expiresAtUtc DateTime
+  released     Boolean  @default(false)
+  createdAtUtc DateTime @default(now())
+
+  order    Order          @relation(fields: [orderId], references: [id])
+  category TicketCategory @relation(fields: [categoryId], references: [id])
+}
+
+model PaymentAttempt {
+  id           String        @id @default(uuid())
+  orderId      String
+  provider     String
+  providerRef  String?
+  amountXaf    Int
+  status       PaymentStatus @default(INITIATED)
+  createdAtUtc DateTime      @default(now())
+  updatedAtUtc DateTime      @updatedAt
+
+  order  Order           @relation(fields: [orderId], references: [id])
+  events ProviderEvent[]
+}
+
+model ProviderEvent {
+  id              String   @id @default(uuid())
+  paymentId       String
+  providerEventId String   @unique
+  rawPayload      Json
+  processedAtUtc  DateTime @default(now())
+
+  payment PaymentAttempt @relation(fields: [paymentId], references: [id])
+}
+
+model IdempotencyKey {
+  key          String   @id
+  fingerprint  String
+  responseJson Json
+  createdAtUtc DateTime @default(now())
+}
+
+model Ticket {
+  id           String       @id @default(uuid())
+  shortCode    String       @unique
+  orderId      String
+  showId       String
+  categoryId   String
+  holderName   String
+  pricePaidXaf Int
+  status       TicketStatus @default(VALID)
+  qrSignature  String
+  createdAtUtc DateTime     @default(now())
+
+  order    Order          @relation(fields: [orderId], references: [id])
+  category TicketCategory @relation(fields: [categoryId], references: [id])
+  checkIn  CheckIn?
+}
+
+model CheckIn {
+  id           String   @id @default(uuid())
+  ticketId     String   @unique
+  gateName     String
+  scannedById  String
+  scannedAtUtc DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id])
+}
+
+model StaffAssignment {
+  id        String @id @default(uuid())
+  userId    String
+  showId    String
+  gateName  String?
+  role      UserRole
+
+  user User     @relation(fields: [userId], references: [id])
+  show CityShow @relation(fields: [showId], references: [id])
+}
+
+model Refund {
+  id           String   @id @default(uuid())
+  orderId      String
+  amountXaf    Int
+  reason       String
+  status       String
+  createdAtUtc DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+model LedgerEntry {
+  id           String   @id @default(uuid())
+  orderId      String
+  entryType    String
+  amountXaf    Int
+  currency     String   @default("XAF")
+  createdAtUtc DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorUserId  String?
+  action       String
+  targetTable  String
+  targetId     String
+  metadata     Json?
+  createdAtUtc DateTime @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id])
+}

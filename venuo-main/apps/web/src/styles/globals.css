@@ -1,0 +1,150 @@
+@import "tailwindcss";
+@import "@venuo/ui/tokens.css";
+
+/* §4.1.7 item 2: no Tailwind default colors may exist — only VENUO tokens below */
+@theme {
+  --color-*: initial;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  --color-ring: var(--ring);
+
+  --color-status-valid: var(--status-valid);
+  --color-status-valid-bg: var(--status-valid-bg);
+  --color-status-invalid: var(--status-invalid);
+  --color-status-invalid-bg: var(--status-invalid-bg);
+  --color-status-already-scanned: var(--status-already-scanned);
+  --color-status-already-scanned-bg: var(--status-already-scanned-bg);
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-expired: var(--status-expired);
+  --color-status-expired-bg: var(--status-expired-bg);
+  --color-status-sold-out: var(--status-sold-out);
+  --color-status-sold-out-bg: var(--status-sold-out-bg);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-cancelled-bg: var(--status-cancelled-bg);
+
+  --color-qr-foreground: var(--qr-foreground);
+  --color-qr-background: var(--qr-background);
+
+  --font-display: var(--font-body-display), system-ui, sans-serif;
+  --font-sans: var(--font-body-sans), system-ui, sans-serif;
+
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-sheet: var(--radius-sheet);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  /* §4.1.6: exactly two approved gradients — bg-hero-cinematic / bg-scrim-image. No others. */
+  --background-image-hero-cinematic: var(--gradient-hero-cinematic);
+  --background-image-scrim-image: var(--scrim-image);
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    /* WCAG 2.2 AA Focus Not Obscured: keep focused targets clear of sticky headers */
+    scroll-padding-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  /* Eliminate 300ms mobile tap delay on interactive controls */
+  button,
+  [role="button"],
+  a {
+    touch-action: manipulation;
+  }
+
+  /* Mandatory visible focus rings for WCAG 2.2 AA keyboard navigation */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Prevent horizontal overflow from long French labels, URLs, or ticket payloads */
+.venuo-wrap-anywhere {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* GPU-composited entrance animation (transform + opacity only) */
+@keyframes venuo-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.venuo-enter {
+  animation: venuo-fade-up var(--duration-slow) var(--ease-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .venuo-enter {
+    animation: none;
+  }
+}

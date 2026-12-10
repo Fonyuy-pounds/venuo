@@ -1,0 +1,14 @@
+{
+  "name": "@venuo/config",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/nextjs.json": "./tsconfig/nextjs.json",
+    "./eslint/base.mjs": "./eslint/base.mjs",
+    "./eslint/no-raw-colors.mjs": "./eslint/no-raw-colors.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,184 @@
+/**
+ * VENUO Design System — Single Source of Truth Tokens
+ *
+ * Official brand palette (§4.1.1–§4.1.7):
+ * - Ndop indigo:   #17203F (dark backgrounds, navigation — not light-theme body text)
+ * - Raffia ivory:  #F7F1E5 (light surfaces)
+ * - Laterite red:  #C8452D (primary action colour — max 1 primary CTA per screen)
+ * - Gold thread:   #E8A93A (highlights & badges only — NEVER buttons, NEVER a warning, NEVER text on ivory/white)
+ * - Forest green:  #1E7A4F (trust only: verified, valid ticket, successful payment — aliased to --success)
+ * - Stone:         #5B564E (secondary text on light)
+ * - White:         #FFFFFF (cards and forms)
+ * - Deep charcoal: #171717 (body text & headings on light surfaces)
+ * - Warning amber: #B7791F (its own token — distinct from Gold Thread, §4.1.4 item 3)
+ * - Information:   #315B9A (semantic only, never a brand colour)
+ *
+ * Approved §4.1.9 supporting shades:
+ * - #1F2A4F (dark surface), #2E3A66 (dark elevated surface / dark decorative border)
+ * - #EFE6D4 (light muted), #DDD3BE (light decorative border / dark muted-foreground)
+ * - #AE3A24 (primary hover), #92301E (primary active)
+ * - #8F5300 (amber-family small text on light surfaces)
+ * - #DCEFE4 (forest-tint background on light; paired with Indigo/Charcoal text)
+ * - #5CC48F (forest-on-dark success text/icon on Indigo)
+ *
+ * Dark-theme error token:
+ * - #F28B82 (lightened error red for dark Indigo surfaces, 7.12:1 on #17203F)
+ */
+
+:root {
+  /* Raw brand & §4.1.9 supporting palette (private; components consume semantic tokens below) */
+  --venuo-indigo-900: #17203f;
+  --venuo-indigo-800: #1f2a4f;
+  --venuo-indigo-700: #2e3a66;
+  --venuo-ivory-100: #f7f1e5;
+  --venuo-ivory-200: #efe6d4;
+  --venuo-ivory-300: #ddd3be;
+  --venuo-laterite-600: #c8452d;
+  --venuo-laterite-hover: #ae3a24;
+  --venuo-laterite-active: #92301e;
+  --venuo-gold-500: #e8a93a;
+  --venuo-forest-600: #1e7a4f;
+  --venuo-forest-tint: #dcefe4;
+  --venuo-forest-on-dark: #5cc48f;
+  --venuo-stone-600: #5b564e;
+  --venuo-white: #ffffff;
+  --venuo-charcoal: #171717;
+  --venuo-amber-600: #b7791f;
+  --venuo-amber-text-700: #8f5300;
+  --venuo-error-600: #b42318;
+  --venuo-error-on-dark: #f28b82;
+  --venuo-info-600: #315b9a;
+
+  /* Light Theme (Default for Buy, Enter, Forms, Organizer Dashboards) */
+  --background: var(--venuo-ivory-100);
+  --surface: var(--venuo-white);
+  --surface-elevated: var(--venuo-white);
+  --foreground: var(--venuo-charcoal);
+  --muted: var(--venuo-ivory-200);
+  --muted-foreground: var(--venuo-stone-600);
+  --border: var(--venuo-ivory-300);
+  --border-strong: var(--venuo-stone-600);
+
+  --primary: var(--venuo-laterite-600);
+  --primary-hover: var(--venuo-laterite-hover);
+  --primary-active: var(--venuo-laterite-active);
+  --primary-foreground: var(--venuo-white);
+
+  --accent: var(--venuo-gold-500);
+  --accent-foreground: var(--venuo-indigo-900);
+
+  --success: var(--venuo-forest-600);
+  --success-foreground: var(--venuo-white);
+  --warning: var(--venuo-amber-600);
+  --warning-foreground: var(--venuo-charcoal);
+  --destructive: var(--venuo-error-600);
+  --destructive-foreground: var(--venuo-white);
+  --info: var(--venuo-info-600);
+  --info-foreground: var(--venuo-white);
+
+  --ring: var(--venuo-laterite-600);
+
+  /* Approved gradients — Directive §4.1.6 ("Gradient policy") only */
+  --gradient-hero-cinematic: linear-gradient(135deg, var(--venuo-indigo-900), var(--venuo-charcoal));
+  --scrim-image: linear-gradient(to top, var(--venuo-charcoal), transparent);
+
+  /* QR codes are Deep Charcoal on White in EVERY theme (§4.1.5) */
+  --qr-foreground: var(--venuo-charcoal);
+  --qr-background: var(--venuo-white);
+
+  /* Status Tokens (strictly composed from §4.1.1–§4.1.9 approved values — no Tailwind defaults) */
+  --status-valid: var(--venuo-indigo-900);
+  --status-valid-bg: var(--venuo-forest-tint);
+  --status-invalid: var(--venuo-error-600);
+  --status-invalid-bg: var(--venuo-ivory-100);
+  --status-already-scanned: var(--venuo-amber-text-700);
+  --status-already-scanned-bg: var(--venuo-ivory-100);
+  --status-pending: var(--venuo-amber-text-700);
+  --status-pending-bg: var(--venuo-ivory-200);
+  --status-expired: var(--venuo-stone-600);
+  --status-expired-bg: var(--venuo-ivory-200);
+  --status-sold-out: var(--venuo-error-600);
+  --status-sold-out-bg: var(--venuo-white);
+  --status-cancelled: var(--venuo-stone-600);
+  --status-cancelled-bg: var(--venuo-ivory-200);
+
+  /* Spacing (4px base scale) */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+
+  /* Radius */
+  --radius-control: 0.5rem; /* 8px */
+  --radius-card: 0.75rem;   /* 12px */
+  --radius-sheet: 1rem;     /* 16px */
+
+  /* Elevation / Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(23 32 63 / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(23 32 63 / 0.12);
+  --shadow-lg: 0 12px 28px -4px rgb(23 32 63 / 0.18);
+
+  /* Z-index scale */
+  --z-nav: 30;
+  --z-sticky: 40;
+  --z-sheet: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --ease-default: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Touch Target Minimum */
+  --touch-target-min: 44px;
+}
+
+/* Dark Theme (Discover & Believe Acts; Manual Lookup Night Mode) */
+[data-theme="dark"],
+.dark {
+  --background: var(--venuo-indigo-900);
+  --surface: var(--venuo-indigo-800);
+  --surface-elevated: var(--venuo-indigo-700);
+  --foreground: var(--venuo-ivory-100);
+  --muted: var(--venuo-indigo-800);
+  --muted-foreground: var(--venuo-ivory-300);
+  --border: var(--venuo-indigo-700);
+  --border-strong: var(--venuo-ivory-300);
+
+  --primary: var(--venuo-laterite-600);
+  --primary-hover: var(--venuo-laterite-hover);
+  --primary-active: var(--venuo-laterite-active);
+  --primary-foreground: var(--venuo-white);
+
+  --accent: var(--venuo-gold-500);
+  --accent-foreground: var(--venuo-indigo-900);
+
+  --success: var(--venuo-forest-on-dark);
+  --success-foreground: var(--venuo-indigo-900);
+  --destructive: var(--venuo-error-on-dark);
+  --destructive-foreground: var(--venuo-indigo-900);
+
+  --ring: var(--venuo-gold-500);
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 12px 28px -4px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+  }
+}

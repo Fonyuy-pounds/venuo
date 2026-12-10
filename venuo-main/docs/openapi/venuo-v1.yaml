@@ -1,0 +1,196 @@
+openapi: 3.1.0
+info:
+  title: VENUO API (Foundation Draft)
+  version: 1.0.0
+  description: Draft contract agreed between Front-end and NestJS Back-end teams.
+servers:
+  - url: /api/v1
+paths:
+  /shows/{citySlug}/{showSlug}:
+    get:
+      summary: Retrieve a city show by city and show slug
+      parameters:
+        - name: citySlug
+          in: path
+          required: true
+          schema: { type: string }
+        - name: showSlug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: City show details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CityShow'
+  /checkout/orders:
+    post:
+      summary: Create a checkout order and initiate payment
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderInitiation'
+  /payments/{orderRef}/status:
+    get:
+      summary: Retrieve authoritative payment status from backend
+      parameters:
+        - name: orderRef
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Authoritative payment status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentStatusResponse'
+  /tickets/{ticketId}:
+    get:
+      summary: Retrieve issued ticket (only available after payment confirmation)
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Issued ticket
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+components:
+  schemas:
+    PaymentStatus:
+      type: string
+      enum:
+        - INITIATED
+        - PENDING
+        - SUCCESSFUL
+        - FAILED
+        - EXPIRED
+        - CANCELLED
+        - PARTIALLY_REFUNDED
+        - REFUNDED
+    TicketStatus:
+      type: string
+      enum:
+        - VALID
+        - INVALID
+        - ALREADY_SCANNED
+        - EXPIRED
+        - CANCELLED
+    UserRole:
+      type: string
+      enum:
+        - CUSTOMER
+        - ORGANIZER_OWNER
+        - ORGANIZER_STAFF
+        - AGENT
+        - SCANNER_STAFF
+        - ADMIN_SUPPORT
+        - ADMIN_FINANCE
+        - ADMIN_MODERATION
+        - ADMIN_SUPER
+    TicketCategory:
+      type: object
+      required: [id, name, priceXaf, availableQuantity, maxPerOrder]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        priceXaf: { type: integer, description: Integer XAF amount }
+        availableQuantity: { type: integer }
+        maxPerOrder: { type: integer }
+    CityShow:
+      type: object
+      required: [id, citySlug, cityName, showSlug, title, artistName, venueName, startsAtUtc, doorsOpenUtc, heroImageUrl, ticketCategories]
+      properties:
+        id: { type: string }
+        citySlug: { type: string }
+        cityName: { type: string }
+        showSlug: { type: string }
+        title: { type: string }
+        artistName: { type: string }
+        organizerName: { type: string }
+        venueName: { type: string }
+        startsAtUtc: { type: string, format: date-time }
+        doorsOpenUtc: { type: string, format: date-time }
+        timeZone: { type: string }
+        description: { type: string }
+        lineup:
+          type: array
+          items: { type: string }
+        accessInfo: { type: string }
+        ageAndEntryInfo: { type: string }
+        refundPolicySummary: { type: string }
+        heroImageUrl: { type: string }
+        ticketCategories:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketCategory'
+    OrderInitiation:
+      type: object
+      required: [orderRef, status, totalXaf]
+      properties:
+        orderRef: { type: string }
+        status: { $ref: '#/components/schemas/PaymentStatus' }
+        totalXaf: { type: integer }
+        serviceFeeXaf: { type: integer }
+        expiresAtUtc: { type: string, format: date-time }
+        holdDurationSeconds: { type: integer }
+    PaymentStatusResponse:
+      type: object
+      required: [orderRef, status, updatedAtUtc]
+      properties:
+        orderRef: { type: string }
+        status: { $ref: '#/components/schemas/PaymentStatus' }
+        updatedAtUtc: { type: string, format: date-time }
+        expiresAtUtc: { type: string, format: date-time }
+        holdDurationSeconds: { type: integer }
+        ticketIds:
+          type: array
+          items: { type: string }
+    Ticket:
+      type: object
+      required: [id, shortCode, orderRef, showId, showTitle, artistName, cityName, venueName, startsAtUtc, categoryName, holderName, pricePaidXaf, status, qrPayload]
+      properties:
+        id: { type: string }
+        shortCode: { type: string }
+        orderRef: { type: string }
+        showId: { type: string }
+        showTitle: { type: string }
+        artistName: { type: string }
+        cityName: { type: string }
+        venueName: { type: string }
+        startsAtUtc: { type: string, format: date-time }
+        timeZone: { type: string }
+        categoryName: { type: string }
+        holderName: { type: string }
+        pricePaidXaf: { type: integer }
+        status: { $ref: '#/components/schemas/TicketStatus' }
+        scannedAtUtc: { type: string, format: date-time }
+        scannedGate: { type: string }
+        qrPayload: { type: string }
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        fieldErrors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
